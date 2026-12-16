@@ -650,6 +650,14 @@ std::vector<RenderMode> makeRenderModes() {
       AdditionalTables::NONE,
       VolumeType::NONE
     },
+    RenderMode{
+      "Cubic B-Spline + lighting (with Central-Difference Gradient), Prefiltered",
+      "cubeBcdGrad.glsl",
+      "lighting.glsl",
+      true,false,
+      AdditionalTables::NONE,
+      VolumeType::CUBIC
+    },
   };
 }
 
