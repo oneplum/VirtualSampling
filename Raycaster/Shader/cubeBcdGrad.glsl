@@ -33,23 +33,20 @@ float reconstructValue(vec3 pos) {
   return reconstructSH(i, wx, wy, wz);
 }
 
-vec4 reconstructGradientValue(vec3 pos) {
-  float val = reconstructValue(pos);
+float reconstructLinear(vec3 p) {
+  vec3 i = floor(p);
+  vec3 t = p - i;
+  vec4 wx = vec4(1.0-t.x, 4.0-3.0*t.x, 1.0+3.0*t.x, t.x)/6.0;
+  vec4 wy = vec4(1.0-t.y, 4.0-3.0*t.y, 1.0+3.0*t.y, t.y)/6.0;
+  vec4 wz = vec4(1.0-t.z, 4.0-3.0*t.z, 1.0+3.0*t.z, t.z)/6.0;
+  return reconstructSH(i, wx, wy, wz);
+}
 
-  vec3 position = pos + 0.5/voxelCount;
-  vec3 delta = 1.0/voxelCount;
-  vec3 sample0, sample1;
-  sample0.x = texture(volume,
-                      vec3(position.x - delta.x, position.y, position.z)).r;
-  sample1.x = texture(volume,
-                      vec3(position.x + delta.x, position.y, position.z)).r;
-  sample0.y = texture(volume,
-                      vec3(position.x, position.y - delta.y, position.z)).r;
-  sample1.y = texture(volume,
-                      vec3(position.x, position.y + delta.y, position.z)).r;
-  sample0.z = texture(volume,
-                      vec3(position.x, position.y, position.z - delta.z)).r;
-  sample1.z = texture(volume,
-                      vec3(position.x, position.y, position.z + delta.z)).r;
-  return vec4((sample1 - sample0)/2.0, val);
+vec4 reconstructGradientValue(vec3 pos) {
+  vec3 p = pos*voxelCount;
+  vec3 ex = vec3(1.0,0.0,0.0), ey = vec3(0.0,1.0,0.0), ez = vec3(0.0,0.0,1.0);
+  vec3 gradient = vec3(reconstructLinear(p+ex) - reconstructLinear(p-ex),
+                       reconstructLinear(p+ey) - reconstructLinear(p-ey),
+                       reconstructLinear(p+ez) - reconstructLinear(p-ez))/2.0;
+  return vec4(gradient, reconstructValue(pos));
 }
